@@ -23,6 +23,11 @@ namespace InfoPanel.RTSS.Models
         public float OnePercentLowFps { get; set; }
 
         /// <summary>
+        /// 0.1% low FPS from RTSS's native statistics.
+        /// </summary>
+        public float ZeroPointOnePercentLowFps { get; set; }
+
+        /// <summary>
         /// Total number of frame time samples collected.
         /// </summary>
         public int FrameTimeCount { get; set; }

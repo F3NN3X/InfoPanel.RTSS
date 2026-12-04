@@ -23,16 +23,22 @@ namespace InfoPanel.RTSS.Constants
     {
         public const string FpsSensorId = "fps";
         public const string OnePercentLowFpsSensorId = "1% low fps";
+        public const string ZeroPointOnePercentLowSensorId = "0.1% low";
         public const string CurrentFrameTimeSensorId = "current frame time";
         public const string WindowTitleSensorId = "windowtitle";
+        public const string GameSensorId = "game";
+        public const string GameResolutionSensorId = "game-resolution";
         public const string ResolutionSensorId = "resolution";
         public const string RefreshRateSensorId = "refreshrate";
         public const string GpuNameSensorId = "gpu-name";
 
         public const string FpsSensorDisplayName = "Frames Per Second";
         public const string OnePercentLowFpsSensorDisplayName = "1% Low FPS";
+        public const string ZeroPointOnePercentLowSensorDisplayName = "0.1% Low FPS";
         public const string CurrentFrameTimeSensorDisplayName = "Current Frame Time";
         public const string WindowTitleSensorDisplayName = "Currently Capturing";
+        public const string GameSensorDisplayName = "Game";
+        public const string GameResolutionSensorDisplayName = "Game Resolution";
         public const string ResolutionSensorDisplayName = "Display Resolution";
         public const string RefreshRateSensorDisplayName = "Display Refresh Rate";
         public const string GpuNameSensorDisplayName = "GPU Name";
@@ -45,5 +51,8 @@ namespace InfoPanel.RTSS.Constants
         public const string DefaultResolution = "0 x 0";
         public const string DefaultGpuName = "Unknown GPU";
         public const string NoCapture = "-";
+
+        public const string FrameTimeHistoryTableId = "frametime-history";
+        public const string FrameTimeHistoryTableDisplayName = "Frametime History";
     }
 }

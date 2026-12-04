@@ -2,6 +2,7 @@ using InfoPanel.RTSS.Constants;
 using InfoPanel.RTSS.Interfaces;
 using InfoPanel.RTSS.Models;
 using InfoPanel.Plugins;
+using System.Data;
 
 namespace InfoPanel.RTSS.Services
 {
@@ -15,6 +16,7 @@ namespace InfoPanel.RTSS.Services
         private readonly FileLoggingService? _fileLogger;
         private readonly PluginSensor _fpsSensor;
         private readonly PluginSensor _onePercentLowFpsSensor;
+        private readonly PluginSensor _zeroPointOnePercentLowFpsSensor;
         private readonly PluginSensor _currentFrameTimeSensor;
         
         // Native RTSS Statistics sensors (from dwStat* fields)
@@ -23,9 +25,12 @@ namespace InfoPanel.RTSS.Services
         private readonly PluginSensor _maxFpsSensor;
         
         private readonly PluginText _windowTitleSensor;
+        private readonly PluginText _gameSensor;
+        private readonly PluginText _gameResolutionSensor;
         private readonly PluginText _resolutionSensor;
         private readonly PluginSensor _refreshRateSensor;
         private readonly PluginText _gpuNameSensor;
+        private readonly PluginTable _frameTimeHistoryTable;
         
         // Enhanced RTSS sensors for advanced metrics
         private readonly PluginText _graphicsApiSensor;
@@ -33,6 +38,7 @@ namespace InfoPanel.RTSS.Services
         private readonly PluginText _gameCategorySensor;
         // Game resolution sensor removed - was confusing in borderless fullscreen mode
         private readonly PluginText _displayModeSensor;
+        private const int HistoryRows = 300;
         
         // Auto-Benchmark Mode sensor (v1.2.0 feature)
         private readonly PluginText _benchmarkModeSensor;
@@ -72,6 +78,13 @@ namespace InfoPanel.RTSS.Services
             _onePercentLowFpsSensor = new PluginSensor(
                 SensorConstants.OnePercentLowFpsSensorId,
                 SensorConstants.OnePercentLowFpsSensorDisplayName,
+                0,
+                SensorConstants.FpsUnit
+            );
+
+            _zeroPointOnePercentLowFpsSensor = new PluginSensor(
+                SensorConstants.ZeroPointOnePercentLowSensorId,
+                SensorConstants.ZeroPointOnePercentLowSensorDisplayName,
                 0,
                 SensorConstants.FpsUnit
             );
@@ -131,6 +144,18 @@ namespace InfoPanel.RTSS.Services
                 SensorConstants.DefaultGpuName
             );
 
+            _gameSensor = new PluginText(
+                SensorConstants.GameSensorId,
+                SensorConstants.GameSensorDisplayName,
+                ""
+            );
+
+            _gameResolutionSensor = new PluginText(
+                SensorConstants.GameResolutionSensorId,
+                SensorConstants.GameResolutionSensorDisplayName,
+                ""
+            );
+
             // Initialize enhanced RTSS sensors
             _graphicsApiSensor = new PluginText(
                 "graphics-api",
@@ -164,6 +189,12 @@ namespace InfoPanel.RTSS.Services
                 "Initializing..."
             );
 
+            _frameTimeHistoryTable = new PluginTable(
+                SensorConstants.FrameTimeHistoryTableId,
+                SensorConstants.FrameTimeHistoryTableDisplayName,
+                BuildFrameTimeHistoryTable(Array.Empty<float>()),
+                "0:72");
+
             _fileLogger?.LogInfo("Sensor management service initialized with all sensors");
         }
 
@@ -178,6 +209,7 @@ namespace InfoPanel.RTSS.Services
             // Add all sensors to the container
             container.Entries.Add(_fpsSensor);
             container.Entries.Add(_onePercentLowFpsSensor);
+            container.Entries.Add(_zeroPointOnePercentLowFpsSensor);
             container.Entries.Add(_currentFrameTimeSensor);
             
             // Add native RTSS statistics sensors
@@ -186,6 +218,8 @@ namespace InfoPanel.RTSS.Services
             container.Entries.Add(_maxFpsSensor);
             
             container.Entries.Add(_windowTitleSensor);
+            container.Entries.Add(_gameSensor);
+            container.Entries.Add(_gameResolutionSensor);
             container.Entries.Add(_resolutionSensor);
             container.Entries.Add(_refreshRateSensor);
             container.Entries.Add(_gpuNameSensor);
@@ -199,6 +233,7 @@ namespace InfoPanel.RTSS.Services
             
             // Add auto-benchmark mode sensor (v1.2.0)
             container.Entries.Add(_benchmarkModeSensor);
+            container.Entries.Add(_frameTimeHistoryTable);
 
             containers.Add(container);
             
@@ -221,6 +256,7 @@ namespace InfoPanel.RTSS.Services
                     _fpsSensor.Value = state.Performance.Fps;
                     _currentFrameTimeSensor.Value = state.Performance.FrameTime;
                     _onePercentLowFpsSensor.Value = state.Performance.OnePercentLowFps;
+                    _zeroPointOnePercentLowFpsSensor.Value = state.Performance.ZeroPointOnePercentLowFps;
                 }
                 else
                 {
@@ -228,6 +264,7 @@ namespace InfoPanel.RTSS.Services
                     _fpsSensor.Value = 0;
                     _currentFrameTimeSensor.Value = 0;
                     _onePercentLowFpsSensor.Value = 0;
+                    _zeroPointOnePercentLowFpsSensor.Value = 0;
                     // Add logging for debugging
                     _fileLogger?.LogInfo("SensorManagementService: Reset all FPS sensors to 0");
                 }
@@ -296,6 +333,7 @@ namespace InfoPanel.RTSS.Services
                     // Reset performance sensors
                     _fpsSensor.Value = 0;
                     _onePercentLowFpsSensor.Value = 0;
+                    _zeroPointOnePercentLowFpsSensor.Value = 0;
                     _currentFrameTimeSensor.Value = 0;
                     
                     // Reset native RTSS statistics sensors
@@ -305,6 +343,8 @@ namespace InfoPanel.RTSS.Services
 
                     // Reset information sensors to defaults
                     _windowTitleSensor.Value = _configService?.DefaultCaptureMessage ?? "Nothing to capture";
+                    _gameSensor.Value = "";
+                    _gameResolutionSensor.Value = "";
                     _resolutionSensor.Value = SensorConstants.DefaultResolution;
                     _refreshRateSensor.Value = 0;
                     _gpuNameSensor.Value = SensorConstants.DefaultGpuName;
@@ -318,6 +358,7 @@ namespace InfoPanel.RTSS.Services
                     
                     // Clear cached window title
                     _lastValidWindowTitle = string.Empty;
+                    _frameTimeHistoryTable.Value = BuildFrameTimeHistoryTable(Array.Empty<float>());
 
                     _fileLogger?.LogInfo("All sensors reset to default values (including enhanced RTSS sensors)");
                 }
@@ -348,6 +389,10 @@ namespace InfoPanel.RTSS.Services
                     _minFpsSensor.Value = 0;
                     _avgFpsSensor.Value = 0;
                     _maxFpsSensor.Value = 0;
+                    _zeroPointOnePercentLowFpsSensor.Value = 0;
+                    _gameSensor.Value = "";
+                    _gameResolutionSensor.Value = "";
+                    _frameTimeHistoryTable.Value = BuildFrameTimeHistoryTable(Array.Empty<float>());
 
                     _fileLogger?.LogInfo("Enhanced RTSS sensors reset to default values (game quit detected)");
                 }
@@ -372,6 +417,7 @@ namespace InfoPanel.RTSS.Services
                     _fpsSensor.Value = metrics.Fps;
                     _currentFrameTimeSensor.Value = metrics.FrameTime;
                     _onePercentLowFpsSensor.Value = metrics.OnePercentLowFps;
+                    _zeroPointOnePercentLowFpsSensor.Value = metrics.ZeroPointOnePercentLowFps;
                     
                     // Log sensor updates for debugging
                     _fileLogger?.LogSensorUpdate("Performance", $"FPS: {metrics.Fps}, FrameTime: {metrics.FrameTime:F2}ms, 1%Low: {metrics.OnePercentLowFps}");
@@ -494,6 +540,7 @@ namespace InfoPanel.RTSS.Services
                     // Update performance sensors
                     _fpsSensor.Value = (float)candidate.Fps;
                     _onePercentLowFpsSensor.Value = (float)candidate.OnePercentLowFps;
+                    _zeroPointOnePercentLowFpsSensor.Value = (float)candidate.ZeroPointOnePercentLowFps;
                     _currentFrameTimeSensor.Value = (float)candidate.FrameTimeMs;
                     
                     // Update native RTSS statistics sensors  
@@ -506,6 +553,9 @@ namespace InfoPanel.RTSS.Services
                     _architectureSensor.Value = candidate.ArchitectureString ?? "Unknown";
                     _gameCategorySensor.Value = "Gaming"; // Simplified for now
                     _displayModeSensor.Value = candidate.WindowMode ?? "Unknown";
+                    _gameSensor.Value = candidate.ProcessName ?? "";
+                    _gameResolutionSensor.Value = candidate.ResolutionString;
+                    _frameTimeHistoryTable.Value = BuildFrameTimeHistoryTable(candidate.RecentFrameTimesMs);
                     
                     // Update window title sensor
                     _windowTitleSensor.Value = candidate.WindowTitle ?? (_configService?.DefaultCaptureMessage ?? "Nothing to capture");
@@ -517,6 +567,30 @@ namespace InfoPanel.RTSS.Services
                     _fileLogger?.LogError("Error updating enhanced sensors", ex);
                 }
             }
+        }
+
+        /// <summary>
+        /// One frame time per row, oldest first, in a single <c>ms</c> column:
+        /// the same shape Rust Panel's RTSS/FPS plugins publish.
+        /// </summary>
+        private static DataTable BuildFrameTimeHistoryTable(float[] frameTimes)
+        {
+            var table = new DataTable();
+            table.Columns.Add("ms", typeof(PluginSensor));
+
+            int start = frameTimes.Length > HistoryRows ? frameTimes.Length - HistoryRows : 0;
+            for (int i = start; i < frameTimes.Length; i++)
+            {
+                float frameTime = frameTimes[i];
+                if (!float.IsFinite(frameTime) || frameTime <= 0)
+                    continue;
+
+                DataRow row = table.NewRow();
+                row[0] = new PluginSensor("frametime", frameTime, "ms");
+                table.Rows.Add(row);
+            }
+
+            return table;
         }
 
         /// <summary>

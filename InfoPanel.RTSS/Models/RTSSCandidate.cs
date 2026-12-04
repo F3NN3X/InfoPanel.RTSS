@@ -24,6 +24,10 @@ namespace InfoPanel.RTSS.Models
         public double AvgFps { get; set; }
         public double MaxFps { get; set; }
         public double OnePercentLowFps { get; set; }  // ⭐ Native RTSS 1% low from dwStatFramerate1Dot0PercentLow!
+        public double ZeroPointOnePercentLowFps { get; set; } // Native RTSS 0.1% low
+
+        /// <summary>The last frames' times in milliseconds, oldest first, for the history table.</summary>
+        public float[] RecentFrameTimesMs { get; set; } = Array.Empty<float>();
         
         // Technical Details
         public string GraphicsAPI { get; set; } = string.Empty;

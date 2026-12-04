@@ -492,6 +492,7 @@ namespace InfoPanel.RTSS.Services
                 uint statAvg = appEntry.dwStatFramerateAvg;
                 uint statMax = appEntry.dwStatFramerateMax;
                 uint stat1PctLow = appEntry.dwStatFramerate1Dot0PercentLow; // ⭐ Native RTSS 1% low!
+                uint stat0Dot1PctLow = appEntry.dwStatFramerate0Dot1PercentLow; // Native RTSS 0.1% low
                 
                 // Get process name (same logic as C++)
                 string processName = string.IsNullOrEmpty(appEntry.szName) 
@@ -512,6 +513,7 @@ namespace InfoPanel.RTSS.Services
                 float avgFps = RTSSCalculations.ConvertRTSSStatistic(statAvg);
                 float maxFps = RTSSCalculations.ConvertRTSSStatistic(statMax);
                 float onePercentLow = RTSSCalculations.ConvertRTSSStatistic(stat1PctLow); // ⭐ Native RTSS 1% low!
+                float zeroPointOnePercentLow = RTSSCalculations.ConvertRTSSStatistic(stat0Dot1PctLow);
                 
                 // Determine if this is a 3D application (exact same logic as C++)
                 bool is3DApp = RTSSCalculations.Is3DApplication(time0, time1, frames);
@@ -554,6 +556,11 @@ namespace InfoPanel.RTSS.Services
                     AvgFps = avgFps,
                     MaxFps = maxFps,
                     OnePercentLowFps = onePercentLow,
+                    ZeroPointOnePercentLowFps = zeroPointOnePercentLow,
+                    RecentFrameTimesMs = RecentFrameTimes(
+                        appEntry.dwStatFrameTimeBuf,
+                        appEntry.dwStatFrameTimeBufPos,
+                        appEntry.dwStatFrameTimeCount),
                     
                     // Technical details
                     GraphicsAPI = apiName,
@@ -581,6 +588,37 @@ namespace InfoPanel.RTSS.Services
                 _fileLogger?.LogError($"Error creating RTSS candidate: {ex.Message}");
                 return null;
             }
+        }
+
+        /// <summary>
+        /// The last frames of RTSS's per-frame ring, in milliseconds, oldest first.
+        /// The ring keeps 1024 frame times in microseconds and <paramref name="pos"/>
+        /// is the next slot to be written.
+        /// </summary>
+        private static float[] RecentFrameTimes(uint[]? ring, uint pos, uint totalSamples, int max = 300)
+        {
+            if (ring is null || ring.Length == 0 || max <= 0)
+                return Array.Empty<float>();
+
+            int len = ring.Length;
+            int filled = totalSamples > 0 && totalSamples < len ? (int)totalSamples : len;
+            int count = Math.Min(filled, max);
+            if (count <= 0)
+                return Array.Empty<float>();
+
+            var times = new List<float>(count);
+            int start = ((int)pos - count) % len;
+            if (start < 0)
+                start += len;
+
+            for (int i = 0; i < count; i++)
+            {
+                uint microseconds = ring[(start + i) % len];
+                if (microseconds > 0)
+                    times.Add(microseconds / 1000.0f);
+            }
+
+            return times.ToArray();
         }
         
         /// <summary>

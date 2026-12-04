@@ -8,10 +8,12 @@ InfoPanel.RTSS provides detailed performance statistics for running fullscreen a
 
 ![InfoPanel.RTSS Screenshot](https://i.imgur.com/shmb3rI.png)
 
-**Version:** 1.2.0  
+**Version:** 1.2.1  
 **Author:** F3NN3X
 
-> **🎯 Latest Update:** Version 1.2.0 introduces **Automatic Benchmark Mode** - eliminating manual RTSS configuration! The plugin now automatically enables RTSS benchmark mode when detecting games, ensuring frame time statistics (Min/Avg/Max/1% Low) are always available without user intervention.
+> **🎯 InfoPanel 2.0:** 1.2.1 targets `net10.0-windows` and the 2.0 `InfoPanel.Plugins` SDK. InfoPanel 1.x users stay on 1.2.0.
+
+> **🎯 Latest Update:** Version 1.2.1 adds the 0.1% low, the game name, game resolution and an every-frame frametime history table (one `ms` column, RTSS's last frames) beside the existing min/avg/max and 1% low statistics.
 
 ## Features
 
@@ -26,7 +28,13 @@ InfoPanel.RTSS provides detailed performance statistics for running fullscreen a
   * Current Frames Per Second (FPS) - read directly from RTSS overlay
   * Frame time in milliseconds - calculated for pixel-perfect accuracy
   * 1% Low FPS (CapFrameX methodology) - 60-second rolling window with 99th percentile calculation
+  * 0.1% Low FPS - RTSS's native 0.1% statistic
   * Min/Avg/Max FPS - session-wide statistics automatically enabled by benchmark mode
+  * Frametime history - RTSS's last frames in a one-column `frametime-history` table for Studio's every-frame graphs
+* **Game And Display Details**:
+  * Game name (the captured process) and game resolution
+  * Window title, display mode and display resolution
+  * Refresh rate, GPU name, graphics API and process architecture
 * **Display Information**:
   * Main display resolution (e.g., "3840x2160")
   * Main display refresh rate (e.g., "240Hz")

@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## v1.2.1 (Unreleased)
+
+### Added
+
+- **0.1% low FPS** from RTSS's native `dwStatFramerate0Dot1PercentLow`.
+- **Game and game resolution** text entries (`game`, `game-resolution`).
+- **`frametime-history`** table: RTSS's last 300 frame times in one `ms`
+  column, oldest first, for Studio's every-frame frame-time graphs and
+  Frame pacing view.
+- Targets `net10.0-windows` and the InfoPanel 2.0 `InfoPanel.Plugins` SDK;
+  1.2.0 remains the last build for InfoPanel 1.x.
+
 ## v1.2.0 (December 2024)
 
 ### 🐛 **Critical Bug Fixes - Sensor Reset & Configuration**

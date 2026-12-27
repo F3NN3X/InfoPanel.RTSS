@@ -1,4 +1,4 @@
-// InfoPanel.RTSS v1.2.1 - RTSS FPS Monitoring Plugin with Auto-Benchmark Mode
+// InfoPanel.RTSS v1.2.2 - RTSS FPS Monitoring Plugin with Auto-Benchmark Mode
 using InfoPanel.Plugins;
 using InfoPanel.RTSS.Services;
 using InfoPanel.RTSS.Models;
@@ -37,9 +37,23 @@ namespace InfoPanel.RTSS
         
         #endregion
 
+        #region Plugin Id
+
+        // Sensor keys start with the plugin id, so changing it unbinds the sensors on users' panels.
+        private const string LegacyPluginId = "InfoPanel.RTSS";
+
+        // InfoPanel 2.x refuses ids starting with "infopanel." (reserved for its built-in sources).
+        private const string PluginIdV2 = "rtss-plugin";
+
+        // IPluginActionStates is only in the 2.x SDK. The host supplies the SDK assembly, so this tells which one we run in.
+        private static string PluginId =>
+            typeof(IPlugin).Assembly.GetType("InfoPanel.Plugins.IPluginActionStates") != null ? PluginIdV2 : LegacyPluginId;
+
+        #endregion
+
         #region Constructor
 
-        public InfoPanelRTSS() : base("InfoPanel.RTSS", "InfoPanel RTSS Monitor", "Advanced RTSS-based performance monitoring plugin for InfoPanel")
+        public InfoPanelRTSS() : base(PluginId, "InfoPanel RTSS Monitor", "Advanced RTSS-based performance monitoring plugin for InfoPanel")
         {
             // Set config file path only (InfoPanel integration pattern)
             // Use InfoPanel.RTSS.ini (not InfoPanel.RTSS.dll.ini) to match template filename

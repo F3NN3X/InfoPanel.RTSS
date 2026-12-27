@@ -1,6 +1,19 @@
 # CHANGELOG
 
-## v1.2.1 (Unreleased)
+## v1.2.2 (December 27, 2026)
+
+### Fixed
+
+- **InfoPanel 1.x**: the plugin loads again. 1.2.1 was built for .NET 10, which
+  InfoPanel 1.x (.NET 8) can't load. It targets `net8.0-windows` again, which
+  works on both 1.x and 2.x.
+- **InfoPanel 2.x**: fixed "InfoPanel.RTSS not loaded: its id starts with
+  'infopanel.', which the engine's own sources use". On 2.x the plugin id is now
+  `rtss-plugin`. On 1.x it stays `InfoPanel.RTSS`, so existing panels keep
+  their sensors. RTSS sensors on panels imported from 1.x into 2.x have to be
+  picked again.
+
+## v1.2.1 (December 4, 2026)
 
 ### Added
 

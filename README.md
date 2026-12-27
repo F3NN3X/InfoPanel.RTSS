@@ -8,10 +8,10 @@ InfoPanel.RTSS provides detailed performance statistics for running fullscreen a
 
 ![InfoPanel.RTSS Screenshot](https://i.imgur.com/shmb3rI.png)
 
-**Version:** 1.2.1  
+**Version:** 1.2.2  
 **Author:** F3NN3X
 
-> **🎯 InfoPanel 2.0:** 1.2.1 targets `net10.0-windows` and the 2.0 `InfoPanel.Plugins` SDK. InfoPanel 1.x users stay on 1.2.0.
+> **🎯 InfoPanel 1.x and 2.x:** 1.2.2 is one download for both InfoPanel 1.x and 2.x. Version 1.2.1 loads on neither; please update.
 
 > **🎯 Latest Update:** Version 1.2.1 adds the 0.1% low, the game name, game resolution and an every-frame frametime history table (one `ms` column, RTSS's last frames) beside the existing min/avg/max and 1% low statistics.
 
